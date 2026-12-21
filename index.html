@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday! 🎂</title>
+  <!-- Google Fonts: JetBrains Mono & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- canvas-confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: #0b0d17;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Soft neon pink & purple ambient background */
+    .bg-glow {
+      background-image:
+        radial-gradient(circle at 18% 20%, rgba(244, 114, 182, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 82% 25%, rgba(167, 139, 250, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(192, 132, 252, 0.08) 0%, transparent 45%);
+    }
+
+    /* Glass card */
+    .glass-card {
+      background: rgba(20, 23, 39, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Polaroid frame styling */
+    .polaroid {
+      background: #f8fafc;
+      padding: 12px 12px 22px 12px;
+      border-radius: 14px;
+      box-shadow: 0 16px 35px rgba(0, 0, 0, 0.45);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .polaroid:hover {
+      transform: translateY(-6px) rotate(0deg) scale(1.02) !important;
+      box-shadow: 0 22px 45px rgba(244, 114, 182, 0.22);
+    }
+
+    /* Terminal cursor */
+    .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1.15em;
+      background-color: #f472b6;
+      vertical-align: text-bottom;
+      margin-left: 3px;
+      animation: blink 0.9s step-end infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Soft glow pulse for Open Gift button */
+    .btn-glow {
+      box-shadow: 0 0 24px rgba(244, 114, 182, 0.45), 0 0 44px rgba(167, 139, 250, 0.25);
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: translateY(0); box-shadow: 0 0 22px rgba(244, 114, 182, 0.45); }
+      50% { transform: translateY(-2px); box-shadow: 0 0 34px rgba(167, 139, 250, 0.65); }
+    }
+
+    /* View switching */
+    .view-section {
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .view-hidden {
+      display: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Cake candle flame */
+    .flame {
+      transform-origin: center bottom;
+      animation: flicker 0.18s infinite alternate ease-in-out;
+    }
+    @keyframes flicker {
+      0% { transform: scale(1) rotate(-2deg); opacity: 0.95; }
+      100% { transform: scale(1.12, 0.92) rotate(2deg); opacity: 1; }
+    }
+    .flame.extinguished {
+      animation: none;
+      opacity: 0;
+      transform: scale(0.1);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .smoke-puff {
+      opacity: 0;
+      transform: translateY(0) scale(0.5);
+    }
+    .smoke-puff.active {
+      animation: puffRise 1.5s ease-out forwards;
+    }
+    @keyframes puffRise {
+      0% { opacity: 0.7; transform: translateY(0) scale(0.6); }
+      50% { opacity: 0.4; transform: translateY(-20px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-40px) scale(1.7); }
+    }
+
+    /* Dodging No button */
+    #no-btn {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Minimal syntax highlighting */
+    .tok-kw { color: #c084fc; }
+    .tok-var { color: #f472b6; }
+    .tok-prop { color: #a5b4fc; }
+    .tok-str { color: #6ee7b7; }
+    .tok-fn { color: #fbbf24; }
+    .tok-punc { color: #94a3b8; }
+
+    /* Toast */
+    #toast {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* Countdown digits */
+    .countdown-box {
+      background: rgba(15, 18, 32, 0.85);
+      border: 1px solid rgba(244, 114, 182, 0.25);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), inset 0 0 20px rgba(192, 132, 252, 0.08);
+    }
+  </style>
+</head>
+<body class="bg-glow relative text-slate-100">
+
+  <!-- Skip intro button (shown only during terminal intro) -->
+  <button
+    id="skip-intro-btn"
+    class="hidden fixed top-4 right-4 z-40 font-mono text-xs px-3.5 py-2 rounded-full bg-slate-900/80 border border-white/10 text-slate-300 hover:text-pink-300 hover:border-pink-400/40 transition backdrop-blur-md"
+  >
+    Skip →
+  </button>
+
+  <!-- Subtle Admin button at top-right (visible on countdown screen) -->
+  <button
+    id="admin-open-btn"
+    class="hidden fixed top-4 right-4 z-40 font-mono text-xs px-3.5 py-2 rounded-full bg-slate-900/75 border border-white/10 text-slate-400 hover:text-pink-300 hover:border-pink-400/40 transition backdrop-blur-md"
+  >
+    🔒 Admin
+  </button>
+
+  <!-- ==================== 0. MIDNIGHT COUNTDOWN VIEW ==================== -->
+  <main id="countdown-view" class="view-section view-hidden relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10 text-center">
+    <div class="w-full max-w-xl glass-card rounded-3xl p-8 sm:p-11 border border-pink-400/25 shadow-[0_0_60px_rgba(244,114,182,0.12)] space-y-7">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/10 border border-pink-400/25 font-mono text-xs text-pink-300">
+        <span>⏳</span>
+        <span>Unlocks at 12:00 AM • 22 Dec 2026</span>
+      </div>
+
+      <div class="space-y-2">
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+          Something Special Is
+          <span class="bg-gradient-to-r from-pink-300 via-fuchsia-300 to-violet-300 bg-clip-text text-transparent">
+            Loading...
+          </span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300">
+          Wait until midnight for <span id="cd-name" class="text-pink-300 font-semibold">Nova</span>'s surprise ✨
+        </p>
+      </div>
+
+      <!-- Countdown Grid -->
+      <div class="grid grid-cols-4 gap-2.5 sm:gap-4 font-mono">
+        <div class="countdown-box rounded-2xl py-4 px-2">
+          <div id="cd-days" class="text-2xl sm:text-4xl font-bold text-white">00</div>
+          <div class="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider">Days</div>
+        </div>
+        <div class="countdown-box rounded-2xl py-4 px-2">
+          <div id="cd-hours" class="text-2xl sm:text-4xl font-bold text-pink-300">00</div>
+          <div class="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider">Hours</div>
+        </div>
+        <div class="countdown-box rounded-2xl py-4 px-2">
+          <div id="cd-mins" class="text-2xl sm:text-4xl font-bold text-fuchsia-300">00</div>
+          <div class="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider">Mins</div>
+        </div>
+        <div class="countdown-box rounded-2xl py-4 px-2">
+          <div id="cd-secs" class="text-2xl sm:text-4xl font-bold text-violet-300">00</div>
+          <div class="text-[10px] sm:text-xs text-slate-400 mt-1 uppercase tracking-wider">Secs</div>
+        </div>
+      </div>
+
+      <p class="font-mono text-xs text-slate-400">
+        Stay tuned till 11:59 PM... magic unlocks right at 12:00 AM! 🎉
+      </p>
+
+      <!-- Temporary preview button (controlled by CONFIG.showPreviewButton) -->
+      <div id="preview-bypass-wrap" class="hidden pt-1">
+        <button
+          id="preview-bypass-btn"
+          class="font-mono text-xs px-4 py-2 rounded-full bg-white/5 border border-white/15 text-slate-300 hover:text-pink-200 hover:border-pink-400/40 transition"
+        >
+          👀 Preview Surprise Now (Before Deploy)
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm glass-card rounded-3xl border border-white/15 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-slate-900/85">
+        <h3 class="font-bold text-white flex items-center gap-2 text-sm sm:text-base">
+          <span>🔒</span> Admin Preview Access
+        </h3>
+        <button id="admin-close-btn" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <form id="admin-form" class="p-5 space-y-4">
+        <div>
+          <label for="admin-password-input" class="block font-mono text-xs text-slate-300 mb-1.5">Enter Admin Password</label>
+          <input
+            id="admin-password-input"
+            type="password"
+            placeholder="Password..."
+            autocomplete="off"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white text-sm focus:outline-none focus:border-pink-400"
+          />
+          <p id="admin-error" class="hidden mt-1.5 font-mono text-xs text-rose-400">Wrong password! Try again.</p>
+        </div>
+        <div class="flex gap-2.5">
+          <button
+            type="submit"
+            class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-pink-400 to-violet-400 text-slate-950 hover:brightness-110 transition"
+          >
+            Unlock Preview
+          </button>
+          <button
+            type="button"
+            id="admin-cancel-btn"
+            class="py-2.5 px-4 rounded-xl font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 1. SHORT TERMINAL INTRO ==================== -->
+  <main id="terminal-view" class="view-section view-hidden relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-10">
+    <div class="w-full max-w-xl glass-card rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+      <!-- Terminal title bar -->
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-white/5">
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-rose-400/90"></span>
+          <span class="w-3 h-3 rounded-full bg-amber-300/90"></span>
+          <span class="w-3 h-3 rounded-full bg-emerald-400/90"></span>
+        </div>
+        <span class="font-mono text-xs text-slate-400">birthday-surprise.sh</span>
+        <div class="w-10"></div>
+      </div>
+
+      <!-- Terminal body -->
+      <div class="p-6 sm:p-8 bg-[#090b14]/90 font-mono text-sm sm:text-base min-h-[200px] flex flex-col justify-between gap-6">
+        <div id="terminal-lines" class="space-y-3 leading-relaxed"></div>
+
+        <div id="terminal-cta" class="opacity-0 translate-y-3 pointer-events-none transition-all duration-500 flex flex-col items-center gap-3 pt-2">
+          <button
+            id="open-gift-btn"
+            class="btn-glow px-8 py-3.5 rounded-2xl font-sans font-bold text-base bg-gradient-to-r from-pink-400 via-fuchsia-400 to-violet-400 text-slate-950 hover:brightness-110 active:scale-95 transition"
+          >
+            Open Gift 🎁
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 2. MAIN CELEBRATION VIEW ==================== -->
+  <main id="celebration-view" class="view-section view-hidden relative z-10">
+    <!-- Full-viewport Hero Birthday Wish -->
+    <section class="min-h-screen flex flex-col items-center justify-center px-4 py-12 text-center">
+      <div class="w-full max-w-2xl glass-card rounded-3xl p-8 sm:p-12 border border-pink-400/25 shadow-[0_0_60px_rgba(244,114,182,0.12)] space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/10 border border-pink-400/25 font-mono text-xs text-pink-300">
+          <span>🎉</span>
+          <span>Happy Birthday •</span>
+          <span id="version-badge">v2026</span>
+        </div>
+
+        <div class="space-y-3">
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            Happy Birthday,
+            <span id="hero-name" class="block mt-1 bg-gradient-to-r from-pink-300 via-fuchsia-300 to-violet-300 bg-clip-text text-transparent">
+              Nova
+            </span>
+          </h1>
+          <p id="hero-wish" class="text-base sm:text-lg text-slate-300 max-w-lg mx-auto leading-relaxed">
+            Wishing you endless smiles, good vibes, and zero stress all year long! ✨
+          </p>
+        </div>
+
+        <p class="font-mono text-xs sm:text-sm text-violet-300">
+          — With love from <span id="hero-sender" class="font-semibold text-pink-300">Konok</span> 💖
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <a
+            href="#cake-section"
+            class="px-6 py-3 rounded-2xl font-semibold text-sm sm:text-base bg-gradient-to-r from-pink-400 to-violet-400 text-slate-950 hover:brightness-110 active:scale-95 transition shadow-lg shadow-pink-500/20"
+          >
+            Blow Candles 🎂
+          </a>
+          <a
+            href="#memories-section"
+            class="px-6 py-3 rounded-2xl font-semibold text-sm sm:text-base bg-white/5 border border-white/15 text-slate-200 hover:border-pink-400/40 hover:text-pink-200 active:scale-95 transition"
+          >
+            See Memories ↓
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Below-the-fold sections -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-12 sm:space-y-16">
+
+      <!-- Cute Interactive Cake -->
+      <section id="cake-section" class="glass-card rounded-3xl p-8 sm:p-10 text-center border border-violet-400/20 flex flex-col items-center gap-4 scroll-mt-8">
+        <div class="space-y-1">
+          <span class="font-mono text-xs text-violet-300">make-a-wish/</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Blow Out the Candles 🕯️</h2>
+        </div>
+
+        <div id="cake-trigger" class="w-52 h-40 cursor-pointer select-none hover:scale-105 transition" role="button" tabindex="0" aria-label="Click to blow out the candles">
+          <svg viewBox="0 0 220 175" class="w-full h-full drop-shadow-[0_14px_26px_rgba(244,114,182,0.22)]">
+            <!-- Plate -->
+            <ellipse cx="110" cy="154" rx="86" ry="11" fill="#1e1b2e" stroke="#4c1d95" stroke-width="2" />
+            <!-- Bottom tier -->
+            <rect x="42" y="102" width="136" height="48" rx="10" fill="url(#cakeBottom)" />
+            <path d="M42 115 Q58 128 74 115 T106 115 T138 115 T178 115 L178 108 Q178 102 170 102 L50 102 Q42 102 42 108 Z" fill="#f472b6" />
+            <!-- Top tier -->
+            <rect x="64" y="66" width="92" height="40" rx="8" fill="url(#cakeTop)" />
+            <path d="M64 77 Q76 88 88 77 T112 77 T136 77 T156 77 L156 72 Q156 66 148 66 L72 66 Q64 66 64 72 Z" fill="#c084fc" />
+            <!-- Candles -->
+            <rect x="86" y="38" width="7" height="30" rx="2" fill="#f9a8d4" />
+            <rect x="106.5" y="32" width="7" height="36" rx="2" fill="#a5b4fc" />
+            <rect x="127" y="38" width="7" height="30" rx="2" fill="#6ee7b7" />
+            <!-- Flames -->
+            <g class="flame">
+              <ellipse cx="89.5" cy="26" rx="5.5" ry="9" fill="#fb923c" />
+              <ellipse cx="89.5" cy="28" rx="2.8" ry="5" fill="#fef08a" />
+            </g>
+            <g class="flame">
+              <ellipse cx="110" cy="19" rx="6" ry="10" fill="#fb923c" />
+              <ellipse cx="110" cy="21" rx="3" ry="5.5" fill="#fef08a" />
+            </g>
+            <g class="flame">
+              <ellipse cx="130.5" cy="26" rx="5.5" ry="9" fill="#fb923c" />
+              <ellipse cx="130.5" cy="28" rx="2.8" ry="5" fill="#fef08a" />
+            </g>
+            <!-- Smoke puffs -->
+            <circle class="smoke-puff" cx="89.5" cy="27" r="5" fill="#e2e8f0" />
+            <circle class="smoke-puff" cx="110" cy="20" r="6" fill="#e2e8f0" />
+            <circle class="smoke-puff" cx="130.5" cy="27" r="5" fill="#e2e8f0" />
+            <defs>
+              <linearGradient id="cakeBottom" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b2d5f" />
+                <stop offset="100%" stop-color="#21183a" />
+              </linearGradient>
+              <linearGradient id="cakeTop" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5b2d7a" />
+                <stop offset="100%" stop-color="#361a4f" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <button
+          id="blow-btn"
+          class="px-5 py-2.5 rounded-full text-sm font-semibold bg-gradient-to-r from-pink-500/90 to-violet-500/90 text-white hover:brightness-110 active:scale-95 transition shadow-lg shadow-pink-500/20"
+        >
+          Tap cake to blow out candles 💨
+        </button>
+        <p id="candle-status" class="hidden font-mono text-xs text-emerald-300">✨ Wish made! May it come true!</p>
+      </section>
+
+      <!-- ==================== 3. PHOTO MEMORIES GALLERY (POLAROID STYLE) ==================== -->
+      <section id="memories-section" class="space-y-6 scroll-mt-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="font-mono text-xs text-pink-300">memories/</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white mt-0.5">Favorite Moments 📸</h2>
+          </div>
+          <button
+            id="gallery-edit-btn"
+            class="hidden self-start sm:self-auto px-4 py-2 rounded-xl font-mono text-xs bg-white/5 border border-white/15 text-pink-200 hover:bg-pink-500/15 hover:border-pink-400/40 transition"
+          >
+            + Add / Change Photos
+          </button>
+        </div>
+
+        <div id="photo-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+          <!-- Polaroid cards are injected dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== 4. SIMPLE CODE CARD & v2026 NOTES ==================== -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <!-- Tiny Code Card -->
+        <div class="glass-card rounded-3xl overflow-hidden flex flex-col border border-violet-400/20">
+          <div class="flex items-center justify-between px-4 py-3 bg-slate-900/80 border-b border-white/5">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-300/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+              <span class="ml-2 font-mono text-xs text-violet-300">birthday.js</span>
+            </div>
+            <button id="copy-code-btn" class="font-mono text-xs px-2.5 py-1 rounded-md bg-white/5 text-slate-300 hover:text-pink-300 transition">
+              Copy
+            </button>
+          </div>
+          <div class="p-6 bg-[#090b14]/85 font-mono text-xs sm:text-sm leading-7 overflow-x-auto flex-1 flex items-center">
+            <pre id="code-snippet" class="whitespace-pre"></pre>
+          </div>
+        </div>
+
+        <!-- Simple v2026 Notes -->
+        <div class="glass-card rounded-3xl p-6 sm:p-8 border border-pink-400/20 flex flex-col justify-center space-y-5">
+          <div>
+            <span class="font-mono text-xs text-violet-300" id="notes-label">release-notes • v2026</span>
+            <h2 class="text-2xl font-bold text-white mt-1">What's New This Year</h2>
+          </div>
+
+          <ul class="space-y-3.5 text-sm sm:text-base text-slate-200">
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-300 font-mono text-xs font-semibold">Fixed</span>
+              <span>Bad days &amp; unnecessary stress</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-mono text-xs font-semibold">Added</span>
+              <span>More smiles, adventures &amp; favorite treats</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-300 font-mono text-xs font-semibold">Status</span>
+              <span>Still awesome ✨</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== 5. FUN MINI QUESTION ==================== -->
+      <section class="glass-card rounded-3xl p-8 sm:p-10 text-center border border-pink-400/20 space-y-6">
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Want your birthday cake? 🎂</h2>
+          <p class="text-sm text-slate-400">Pick your answer below</p>
+        </div>
+
+        <div class="relative flex flex-wrap items-center justify-center gap-4 min-h-[70px]">
+          <button
+            id="yes-btn"
+            class="px-8 py-3.5 rounded-2xl font-bold text-base bg-gradient-to-r from-pink-400 to-violet-400 text-slate-950 hover:brightness-110 active:scale-95 transition shadow-lg shadow-pink-500/25 z-10"
+          >
+            Yes! 🎉
+          </button>
+
+          <button
+            id="no-btn"
+            class="px-8 py-3.5 rounded-2xl font-semibold text-base bg-slate-800 border border-slate-600 text-slate-300 z-10"
+          >
+            No 😅
+          </button>
+        </div>
+
+        <div id="sweet-popup" class="hidden max-w-md mx-auto rounded-2xl p-4 bg-pink-500/10 border border-pink-400/30 text-pink-200 text-sm sm:text-base font-medium">
+          Yay! Sending lots of cake, good vibes, and happiness your way! Have the sweetest birthday ever! 🎂💖
+        </div>
+      </section>
+
+      <footer class="text-center font-mono text-xs text-slate-500 pb-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <span>Made with 💖 &amp; code</span>
+        <span class="hidden sm:inline">•</span>
+        <button id="replay-btn" class="text-slate-400 hover:text-pink-300 transition underline underline-offset-4">
+          Replay Intro
+        </button>
+      </footer>
+    </div>
+  </main>
+
+  <!-- ==================== FLOATING EDIT BUTTON (LOCKED BY DEFAULT) ==================== -->
+  <button
+    id="open-edit-btn"
+    class="hidden fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-slate-900/90 border border-pink-400/40 text-pink-200 font-mono text-xs sm:text-sm shadow-[0_0_24px_rgba(244,114,182,0.25)] hover:bg-slate-800 hover:scale-105 active:scale-95 transition backdrop-blur-md"
+  >
+    <span>✏️</span>
+    <span>Edit</span>
+  </button>
+
+  <!-- ==================== EASY EDIT MODAL (WITH PHOTO UPLOADER) ==================== -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg max-h-[90vh] flex flex-col glass-card rounded-3xl border border-white/15 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-slate-900/85">
+        <h3 class="font-bold text-white flex items-center gap-2">
+          <span>✏️</span> Edit Birthday Page
+        </h3>
+        <button id="close-edit-btn" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+
+      <form id="edit-form" class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="input-name" class="block font-mono text-xs text-slate-300 mb-1">Her Name</label>
+            <input id="input-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white text-sm focus:outline-none focus:border-pink-400" />
+          </div>
+          <div>
+            <label for="input-version" class="block font-mono text-xs text-slate-300 mb-1">Version / Year</label>
+            <input id="input-version" type="text" placeholder="v2026" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white text-sm focus:outline-none focus:border-pink-400" />
+          </div>
+        </div>
+
+        <div>
+          <label for="input-sender" class="block font-mono text-xs text-slate-300 mb-1">From (Sender Name)</label>
+          <input id="input-sender" type="text" placeholder="Your Friend" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white text-sm focus:outline-none focus:border-pink-400" />
+        </div>
+
+        <div>
+          <label for="input-wish" class="block font-mono text-xs text-slate-300 mb-1">Short Wish Message</label>
+          <textarea id="input-wish" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/80 border border-white/10 text-white text-sm focus:outline-none focus:border-pink-400 resize-none"></textarea>
+        </div>
+
+        <!-- Photo editor list -->
+        <div class="space-y-2.5 pt-2 border-t border-white/10">
+          <div class="flex items-center justify-between">
+            <label class="font-mono text-xs text-pink-300 font-semibold">Photos &amp; Captions</label>
+            <button type="button" id="add-photo-slot-btn" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-400/30 text-pink-200 hover:bg-pink-500/25 transition">
+              + Add Photo Card
+            </button>
+          </div>
+          <div id="edit-photos-list" class="space-y-3"></div>
+          <p class="text-[11px] text-slate-400">
+            Tip: Upload directly from your phone/PC to preview instantly, or paste an image URL.
+          </p>
+        </div>
+
+        <div class="flex gap-2.5 pt-3 border-t border-white/10">
+          <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-pink-400 to-violet-400 text-slate-950 hover:brightness-110 transition">
+            Save &amp; Preview ✨
+          </button>
+          <button type="button" id="cancel-edit-btn" class="py-2.5 px-4 rounded-xl font-medium text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-20 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-pink-400/40 text-pink-200 font-mono text-xs shadow-xl opacity-0 translate-y-3 pointer-events-none">
+    Saved!
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * EASY CONFIG — Edit ONLY here in source code before uploading to GitHub!
+     * ============================================================================
+     * - Set `allowEdit: false` so NO ONE can edit names/photos from the browser.
+     * - Set `showPreviewButton: false` before sending her the final live link.
+     * - Target date uses Bangladesh Standard Time (+06:00).
+     */
+    const CONFIG = {
+      name: "Nova",
+      sender: "Konok",
+      version: "v2026",
+      wish: "Wishing you endless smiles, good vibes, and zero stress all year long! ✨",
+      unlockAt: "2026-12-22T00:00:00+06:00", // 22 Dec 2026, 12:00 AM (BD Time)
+      allowEdit: false,          // Locked: edit only in source code!
+      showPreviewButton: false,  // Hidden on live site
+      adminPassword: "admin123", // Password for top-right Admin preview button
+      photos: [
+        {
+          url: "images/1.jpg",
+          caption: "Flower in Her Hair 🌺"
+        },
+        {
+          url: "images/2.jpg",
+          caption: "Flowers & My Favorite Person 💐"
+        },
+        {
+          url: "images/3.jpg",
+          caption: "Our Ride or Die Moments 🏍️"
+        },
+        {
+          url: "images/4.jpg",
+          caption: "Always By Each Other's Side 💖"
+        }
+      ]
+    };
+
+    // App state (cloned from CONFIG so edits stay clean)
+    const state = {
+      name: CONFIG.name,
+      sender: CONFIG.sender,
+      version: CONFIG.version,
+      wish: CONFIG.wish,
+      photos: CONFIG.photos.map(p => ({ ...p })),
+      candlesLit: true,
+      noDodges: 0
+    };
+
+    // Allow URL query parameters only if allowEdit is enabled
+    if (CONFIG.allowEdit) {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("name")) state.name = params.get("name");
+      if (params.get("from")) state.sender = params.get("from");
+      if (params.get("version")) state.version = params.get("version");
+      if (params.get("wish")) state.wish = params.get("wish");
+    }
+
+    // DOM Elements
+    const countdownView = document.getElementById("countdown-view");
+    const cdNameEl = document.getElementById("cd-name");
+    const cdDaysEl = document.getElementById("cd-days");
+    const cdHoursEl = document.getElementById("cd-hours");
+    const cdMinsEl = document.getElementById("cd-mins");
+    const cdSecsEl = document.getElementById("cd-secs");
+    const previewBypassWrap = document.getElementById("preview-bypass-wrap");
+    const previewBypassBtn = document.getElementById("preview-bypass-btn");
+
+    const adminOpenBtn = document.getElementById("admin-open-btn");
+    const adminModal = document.getElementById("admin-modal");
+    const adminCloseBtn = document.getElementById("admin-close-btn");
+    const adminCancelBtn = document.getElementById("admin-cancel-btn");
+    const adminForm = document.getElementById("admin-form");
+    const adminPasswordInput = document.getElementById("admin-password-input");
+    const adminError = document.getElementById("admin-error");
+
+    const terminalView = document.getElementById("terminal-view");
+    const celebrationView = document.getElementById("celebration-view");
+    const terminalLinesEl = document.getElementById("terminal-lines");
+    const terminalCta = document.getElementById("terminal-cta");
+    const openGiftBtn = document.getElementById("open-gift-btn");
+    const skipIntroBtn = document.getElementById("skip-intro-btn");
+    const replayBtn = document.getElementById("replay-btn");
+
+    const heroNameEl = document.getElementById("hero-name");
+    const heroWishEl = document.getElementById("hero-wish");
+    const heroSenderEl = document.getElementById("hero-sender");
+    const versionBadgeEl = document.getElementById("version-badge");
+    const notesLabelEl = document.getElementById("notes-label");
+    const codeSnippetEl = document.getElementById("code-snippet");
+    const photoGridEl = document.getElementById("photo-grid");
+
+    const cakeTrigger = document.getElementById("cake-trigger");
+    const blowBtn = document.getElementById("blow-btn");
+    const candleStatus = document.getElementById("candle-status");
+
+    const yesBtn = document.getElementById("yes-btn");
+    const noBtn = document.getElementById("no-btn");
+    const sweetPopup = document.getElementById("sweet-popup");
+
+    const copyCodeBtn = document.getElementById("copy-code-btn");
+    const openEditBtn = document.getElementById("open-edit-btn");
+    const galleryEditBtn = document.getElementById("gallery-edit-btn");
+    const closeEditBtn = document.getElementById("close-edit-btn");
+    const cancelEditBtn = document.getElementById("cancel-edit-btn");
+    const editModal = document.getElementById("edit-modal");
+    const editForm = document.getElementById("edit-form");
+    const inputName = document.getElementById("input-name");
+    const inputVersion = document.getElementById("input-version");
+    const inputSender = document.getElementById("input-sender");
+    const inputWish = document.getElementById("input-wish");
+    const editPhotosList = document.getElementById("edit-photos-list");
+    const addPhotoSlotBtn = document.getElementById("add-photo-slot-btn");
+    const toastEl = document.getElementById("toast");
+
+    let typingAborted = false;
+    let draftPhotos = [];
+    let countdownTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function pad2(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function startTerminalFlow() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      adminOpenBtn.classList.add("hidden");
+      countdownView.classList.add("view-hidden");
+      celebrationView.classList.add("view-hidden");
+      terminalView.classList.remove("view-hidden");
+      skipIntroBtn.classList.remove("hidden");
+      window.scrollTo(0, 0);
+      runTerminalIntro();
+    }
+
+    function openAdminModal() {
+      adminPasswordInput.value = "";
+      adminError.classList.add("hidden");
+      adminModal.classList.remove("hidden");
+      adminModal.classList.add("flex");
+      setTimeout(() => adminPasswordInput.focus(), 50);
+    }
+
+    function closeAdminModal() {
+      adminModal.classList.add("hidden");
+      adminModal.classList.remove("flex");
+    }
+
+    function initCountdownOrUnlock() {
+      const targetMs = new Date(CONFIG.unlockAt).getTime();
+      const nowMs = Date.now();
+
+      if (CONFIG.allowEdit) {
+        openEditBtn.classList.remove("hidden");
+        galleryEditBtn.classList.remove("hidden");
+      }
+
+      if (CONFIG.showPreviewButton) {
+        previewBypassWrap.classList.remove("hidden");
+      }
+
+      // Already past 12:00 AM on 22 Dec 2026 -> unlock immediately
+      if (isNaN(targetMs) || nowMs >= targetMs) {
+        startTerminalFlow();
+        return;
+      }
+
+      // Show countdown screen and top-right Admin button
+      cdNameEl.textContent = state.name;
+      adminOpenBtn.classList.remove("hidden");
+      countdownView.classList.remove("view-hidden");
+      terminalView.classList.add("view-hidden");
+      celebrationView.classList.add("view-hidden");
+      skipIntroBtn.classList.add("hidden");
+
+      const updateTick = () => {
+        const diff = targetMs - Date.now();
+        if (diff <= 0) {
+          cdDaysEl.textContent = "00";
+          cdHoursEl.textContent = "00";
+          cdMinsEl.textContent = "00";
+          cdSecsEl.textContent = "00";
+          startTerminalFlow();
+          return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        cdDaysEl.textContent = pad2(days);
+        cdHoursEl.textContent = pad2(hours);
+        cdMinsEl.textContent = pad2(mins);
+        cdSecsEl.textContent = pad2(secs);
+      };
+
+      updateTick();
+      countdownTimer = setInterval(updateTick, 1000);
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("opacity-0", "translate-y-3", "pointer-events-none");
+      setTimeout(() => {
+        toastEl.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
+      }, 2200);
+    }
+
+    function fireConfetti() {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.62 },
+        colors: ["#f472b6", "#c084fc", "#a5b4fc", "#6ee7b7", "#fde047"]
+      });
+    }
+
+    function fireBigConfetti() {
+      if (typeof confetti !== "function") return;
+      const end = Date.now() + 1800;
+      const colors = ["#f472b6", "#c084fc", "#fde047", "#6ee7b7"];
+      (function frame() {
+        confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0, y: 0.7 }, colors });
+        confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1, y: 0.7 }, colors });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    // Render all dynamic text, code card, and Polaroid photo grid
+    function renderPage() {
+      heroNameEl.textContent = state.name;
+      heroWishEl.textContent = state.wish;
+      heroSenderEl.textContent = state.sender;
+      versionBadgeEl.textContent = state.version;
+      notesLabelEl.textContent = `release-notes • ${state.version}`;
+
+      const safeName = escapeHtml(state.name);
+      codeSnippetEl.innerHTML = `<span class="tok-kw">const</span> <span class="tok-var">birthdayGirl</span> <span class="tok-punc">= {</span>
+  <span class="tok-prop">name</span><span class="tok-punc">:</span> <span class="tok-str">"${safeName}"</span><span class="tok-punc">,</span>
+  <span class="tok-prop">mood</span><span class="tok-punc">:</span> <span class="tok-str">"Happy &amp; Shining ✨"</span><span class="tok-punc">,</span>
+  <span class="tok-prop">wish</span><span class="tok-punc">:</span> <span class="tok-str">"Zero stress, endless smiles!"</span><span class="tok-punc">,</span>
+  <span class="tok-fn">party</span><span class="tok-punc">: ()</span> <span class="tok-kw">=&gt;</span> <span class="tok-str">"Cake time! 🎂"</span>
+<span class="tok-punc">};</span>`;
+
+      // Polaroid cards
+      const tilts = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
+      photoGridEl.innerHTML = state.photos.map((photo, idx) => {
+        const tilt = tilts[idx % tilts.length];
+        const safeUrl = escapeHtml(photo.url);
+        const safeCaption = escapeHtml(photo.caption || "Sweet Memory");
+        return `
+          <div class="polaroid ${tilt} flex flex-col">
+            <div class="aspect-square w-full overflow-hidden rounded-lg bg-slate-200">
+              <img
+                src="${safeUrl}"
+                alt="${safeCaption}"
+                class="w-full h-full object-cover"
+                onerror="this.src='https://placehold.co/600x600/2a1c3d/f9a8d4?text=Add+Photo'"
+              />
+            </div>
+            <p class="mt-3 text-center text-slate-800 font-semibold text-sm sm:text-base tracking-tight">
+              ${safeCaption}
+            </p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // 3-line simple terminal typewriter
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    async function runTerminalIntro() {
+      typingAborted = false;
+      terminalLinesEl.innerHTML = "";
+      terminalCta.classList.add("opacity-0", "translate-y-3", "pointer-events-none");
+
+      const lines = [
+        { text: "> loading surprise...", color: "text-violet-300", delay: 380 },
+        { text: "> checking awesomeness: 100%", color: "text-slate-200", delay: 420 },
+        { text: `> ready for ${state.name}! 🎉`, color: "text-pink-300 font-semibold", delay: 450 }
+      ];
+
+      for (const line of lines) {
+        if (typingAborted) return;
+        const p = document.createElement("p");
+        p.className = line.color;
+        const span = document.createElement("span");
+        const cursor = document.createElement("span");
+        cursor.className = "cursor";
+        p.appendChild(span);
+        p.appendChild(cursor);
+        terminalLinesEl.appendChild(p);
+
+        for (let i = 0; i < line.text.length; i++) {
+          if (typingAborted) return;
+          span.textContent += line.text[i];
+          await sleep(24 + Math.random() * 16);
+        }
+        cursor.remove();
+        await sleep(line.delay);
+      }
+
+      if (!typingAborted) {
+        terminalCta.classList.remove("opacity-0", "translate-y-3", "pointer-events-none");
+      }
+    }
+
+    function openMainPage() {
+      typingAborted = true;
+      terminalView.classList.add("view-hidden");
+      celebrationView.classList.remove("view-hidden");
+      skipIntroBtn.classList.add("hidden");
+      window.scrollTo(0, 0);
+      fireConfetti();
+    }
+
+    function replayIntro() {
+      celebrationView.classList.add("view-hidden");
+      terminalView.classList.remove("view-hidden");
+      skipIntroBtn.classList.remove("hidden");
+      runTerminalIntro();
+    }
+
+    // Cake candle toggle
+    function toggleCandles() {
+      const flames = document.querySelectorAll(".flame");
+      const smokes = document.querySelectorAll(".smoke-puff");
+      if (state.candlesLit) {
+        state.candlesLit = false;
+        flames.forEach(f => f.classList.add("extinguished"));
+        smokes.forEach(s => {
+          s.classList.remove("active");
+          void s.offsetWidth;
+          s.classList.add("active");
+        });
+        blowBtn.textContent = "Relight candles 🕯️";
+        candleStatus.classList.remove("hidden");
+        fireConfetti();
+      } else {
+        state.candlesLit = true;
+        flames.forEach(f => f.classList.remove("extinguished"));
+        smokes.forEach(s => s.classList.remove("active"));
+        blowBtn.textContent = "Tap cake to blow out candles 💨";
+        candleStatus.classList.add("hidden");
+      }
+    }
+
+    // Dodging No button
+    function dodgeNo() {
+      state.noDodges++;
+      const maxX = Math.min(window.innerWidth * 0.24, 120);
+      const randX = Math.round((Math.random() * 2 - 1) * maxX);
+      const randY = Math.round((Math.random() * 2 - 1) * 45);
+      noBtn.style.transform = `translate(${randX}px, ${randY}px)`;
+      const labels = ["Nope! 😜", "Try Yes!", "Nice try!", "Almost! 😂"];
+      noBtn.textContent = labels[state.noDodges % labels.length];
+    }
+
+    // Edit Modal & Live Photo Uploader
+    function renderEditPhotosList() {
+      editPhotosList.innerHTML = draftPhotos.map((photo, idx) => `
+        <div class="p-3 rounded-2xl bg-slate-950/70 border border-white/10 space-y-2.5" data-photo-idx="${idx}">
+          <div class="flex items-center gap-3">
+            <img
+              src="${escapeHtml(photo.url)}"
+              class="w-12 h-12 rounded-lg object-cover bg-slate-800 shrink-0"
+              onerror="this.src='https://placehold.co/120x120/2a1c3d/f9a8d4?text=Pic'"
+            />
+            <div class="flex-1 min-w-0">
+              <input
+                type="text"
+                value="${escapeHtml(photo.caption)}"
+                placeholder="Caption (e.g., Best Smile ✨)"
+                class="photo-caption-input w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-white text-xs focus:outline-none focus:border-pink-400"
+                data-idx="${idx}"
+              />
+            </div>
+            ${draftPhotos.length > 1 ? `
+              <button type="button" class="remove-photo-btn text-rose-400 hover:text-rose-300 text-sm px-1.5" data-idx="${idx}" title="Remove photo">
+                ✕
+              </button>
+            ` : ""}
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-400/30 text-violet-200 text-xs font-medium hover:bg-violet-500/30 transition shrink-0">
+              <span>📁 Upload Photo</span>
+              <input type="file" accept="image/*" class="hidden photo-file-input" data-idx="${idx}" />
+            </label>
+            <input
+              type="text"
+              value="${escapeHtml(photo.url.startsWith('data:') ? '' : photo.url)}"
+              placeholder="Or paste image URL..."
+              class="photo-url-input flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-white/10 text-slate-200 text-xs focus:outline-none focus:border-pink-400"
+              data-idx="${idx}"
+            />
+          </div>
+        </div>
+      `).join("");
+
+      // Attach listeners for photo controls
+      editPhotosList.querySelectorAll(".photo-caption-input").forEach(input => {
+        input.addEventListener("input", (e) => {
+          draftPhotos[Number(e.target.dataset.idx)].caption = e.target.value;
+        });
+      });
+
+      editPhotosList.querySelectorAll(".photo-url-input").forEach(input => {
+        input.addEventListener("input", (e) => {
+          const val = e.target.value.trim();
+          if (val) {
+            draftPhotos[Number(e.target.dataset.idx)].url = val;
+            const img = e.target.closest("[data-photo-idx]").querySelector("img");
+            img.src = val;
+          }
+        });
+      });
+
+      editPhotosList.querySelectorAll(".photo-file-input").forEach(fileInput => {
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const idx = Number(e.target.dataset.idx);
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            draftPhotos[idx].url = ev.target.result;
+            renderEditPhotosList();
+            showToast("Photo loaded! 📸");
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      editPhotosList.querySelectorAll(".remove-photo-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          draftPhotos.splice(Number(e.target.dataset.idx), 1);
+          renderEditPhotosList();
+        });
+      });
+    }
+
+    function openEditModal() {
+      inputName.value = state.name;
+      inputVersion.value = state.version;
+      inputSender.value = state.sender;
+      inputWish.value = state.wish;
+      draftPhotos = state.photos.map(p => ({ ...p }));
+      renderEditPhotosList();
+      editModal.classList.remove("hidden");
+      editModal.classList.add("flex");
+    }
+
+    function closeEditModal() {
+      editModal.classList.add("hidden");
+      editModal.classList.remove("flex");
+    }
+
+    // Event Listeners
+    previewBypassBtn.addEventListener("click", startTerminalFlow);
+    adminOpenBtn.addEventListener("click", openAdminModal);
+    adminCloseBtn.addEventListener("click", closeAdminModal);
+    adminCancelBtn.addEventListener("click", closeAdminModal);
+    adminModal.addEventListener("click", (e) => { if (e.target === adminModal) closeAdminModal(); });
+
+    adminForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (adminPasswordInput.value === CONFIG.adminPassword) {
+        closeAdminModal();
+        startTerminalFlow();
+      } else {
+        adminError.classList.remove("hidden");
+        adminPasswordInput.value = "";
+        adminPasswordInput.focus();
+      }
+    });
+
+    openGiftBtn.addEventListener("click", openMainPage);
+    skipIntroBtn.addEventListener("click", openMainPage);
+    replayBtn.addEventListener("click", replayIntro);
+
+    cakeTrigger.addEventListener("click", toggleCandles);
+    cakeTrigger.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleCandles();
+      }
+    });
+    blowBtn.addEventListener("click", toggleCandles);
+
+    noBtn.addEventListener("mouseenter", dodgeNo);
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); dodgeNo(); }, { passive: false });
+    noBtn.addEventListener("click", dodgeNo);
+
+    yesBtn.addEventListener("click", () => {
+      sweetPopup.classList.remove("hidden");
+      noBtn.style.transform = "translate(0, 0)";
+      noBtn.classList.add("opacity-40", "pointer-events-none");
+      fireBigConfetti();
+    });
+
+    copyCodeBtn.addEventListener("click", () => {
+      const code = `const birthdayGirl = {\n  name: "${state.name}",\n  mood: "Happy & Shining ✨",\n  wish: "Zero stress, endless smiles!",\n  party: () => "Cake time! 🎂"\n};`;
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("Code copied!"); } catch (err) {}
+      document.body.removeChild(ta);
+    });
+
+    openEditBtn.addEventListener("click", openEditModal);
+    galleryEditBtn.addEventListener("click", openEditModal);
+    closeEditBtn.addEventListener("click", closeEditModal);
+    cancelEditBtn.addEventListener("click", closeEditModal);
+    editModal.addEventListener("click", (e) => { if (e.target === editModal) closeEditModal(); });
+
+    addPhotoSlotBtn.addEventListener("click", () => {
+      draftPhotos.push({
+        url: "https://placehold.co/600x600/2a1c3d/f9a8d4?text=New+Memory",
+        caption: "Sweet Moment 💖"
+      });
+      renderEditPhotosList();
+    });
+
+    editForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.name = inputName.value.trim() || CONFIG.name;
+      state.version = inputVersion.value.trim() || CONFIG.version;
+      state.sender = inputSender.value.trim() || CONFIG.sender;
+      state.wish = inputWish.value.trim() || CONFIG.wish;
+      state.photos = draftPhotos.map(p => ({ ...p }));
+      renderPage();
+      closeEditModal();
+      showToast("Updated! ✨");
+    });
+
+    // Init
+    window.addEventListener("load", () => {
+      renderPage();
+      initCountdownOrUnlock();
+    });
+  </script>
+</body>
+</html>
